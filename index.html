@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meher's Daily Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FAF6EF; --sage-deep:#3C4A3E; --sage:#7C9070; --sage-pale:#E4E9DD;
+    --clay:#C97B5F; --caution:#B8543F; --ink:#2A2E27; --line:#D9D2C2;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:'Inter',sans-serif;padding-bottom:60px;}
+  .wrap{max-width:480px;margin:0 auto;padding:0 18px;}
+  header{padding:32px 18px 20px;text-align:left;}
+  .eyebrow{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--sage);font-weight:600;margin-bottom:6px;}
+  h1{font-family:'Fraunces',serif;font-weight:500;font-size:26px;margin:0;color:var(--sage-deep);}
+
+  .tabs{display:flex;gap:8px;margin:20px 0 18px;position:sticky;top:0;background:var(--cream);padding:10px 0;z-index:10;}
+  .tab{flex:1;text-align:center;padding:10px 4px;border-radius:8px;font-size:13px;font-weight:600;
+       background:#fff;border:1px solid var(--line);color:#6b6f60;cursor:pointer;}
+  .tab.active{background:var(--sage-deep);color:#fff;border-color:var(--sage-deep);}
+
+  .card{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;}
+  .card.active{display:block;}
+  .card h2{font-family:'Fraunces',serif;font-size:18px;color:var(--sage-deep);margin:0 0 4px;}
+  .card p.sub{font-size:12.5px;color:#6b6f60;margin:0 0 18px;}
+
+  label{display:block;font-size:12.5px;font-weight:600;color:var(--sage-deep);margin:14px 0 6px;}
+  select,input[type=text],input[type=time],textarea{
+    width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:8px;
+    font-family:'Inter',sans-serif;font-size:14px;background:#fbfaf7;
+  }
+  textarea{resize:vertical;min-height:50px;}
+
+  .choice-row{display:flex;gap:8px;margin-top:6px;}
+  .choice{flex:1;text-align:center;padding:10px 4px;border-radius:8px;border:1px solid var(--line);
+          font-size:13px;font-weight:600;cursor:pointer;background:#fbfaf7;color:var(--ink);}
+  .choice.sel{background:var(--sage);color:#fff;border-color:var(--sage);}
+  .choice.sel.caution{background:var(--caution);border-color:var(--caution);}
+
+  button.submit{
+    width:100%;margin-top:22px;padding:13px;border:none;border-radius:8px;
+    background:var(--sage-deep);color:#fff;font-weight:700;font-size:14.5px;cursor:pointer;
+  }
+  button.submit:active{opacity:0.85;}
+
+  .status{margin-top:12px;font-size:13px;text-align:center;min-height:18px;}
+  .status.ok{color:var(--sage-deep);}
+  .status.err{color:var(--caution);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Daily Tracker</div>
+  <h1>Log for Meher</h1>
+</header>
+
+<div class="wrap">
+  <div class="tabs">
+    <div class="tab active" data-tab="meal">Meal</div>
+    <div class="tab" data-tab="checklist">Checklist</div>
+    <div class="tab" data-tab="energy">Energy Drop</div>
+  </div>
+
+  <!-- MEAL CARD -->
+  <div class="card active" id="card-meal">
+    <h2>Log a meal</h2>
+    <p class="sub">Quick entry — takes 15 seconds.</p>
+
+    <label>Which meal?</label>
+    <div class="choice-row" id="meal-type">
+      <div class="choice" data-val="Breakfast">Breakfast</div>
+      <div class="choice" data-val="Lunch">Lunch</div>
+      <div class="choice" data-val="Snack">Snack</div>
+      <div class="choice" data-val="Dinner">Dinner</div>
+    </div>
+
+    <label>Time eaten</label>
+    <input type="time" id="meal-time">
+
+    <label>What did she eat?</label>
+    <textarea id="meal-what" placeholder="e.g. eggs, oatmeal, coffee"></textarea>
+
+    <label>Was it on time?</label>
+    <div class="choice-row" id="meal-ontime">
+      <div class="choice" data-val="On time">On time</div>
+      <div class="choice" data-val="Late">Late</div>
+      <div class="choice" data-val="Skipped">Skipped</div>
+    </div>
+
+    <button class="submit" onclick="submitMeal()">Save meal</button>
+    <div class="status" id="status-meal"></div>
+  </div>
+
+  <!-- CHECKLIST CARD -->
+  <div class="card" id="card-checklist">
+    <h2>Daily checklist</h2>
+    <p class="sub">One tap per item, then save.</p>
+
+    <label>Vitamin D taken?</label>
+    <div class="choice-row" id="chk-vitd"><div class="choice" data-val="Yes">Yes</div><div class="choice" data-val="No">No</div></div>
+
+    <label>Prenatal taken?</label>
+    <div class="choice-row" id="chk-prenatal"><div class="choice" data-val="Yes">Yes</div><div class="choice" data-val="No">No</div></div>
+
+    <label>3–4pm snack eaten?</label>
+    <div class="choice-row" id="chk-snack"><div class="choice" data-val="Yes">Yes</div><div class="choice" data-val="No">No</div></div>
+
+    <label>Water goal met?</label>
+    <div class="choice-row" id="chk-water"><div class="choice" data-val="Yes">Yes</div><div class="choice" data-val="No">No</div></div>
+
+    <label>Notes (optional)</label>
+    <textarea id="chk-notes" placeholder="Anything worth flagging"></textarea>
+
+    <button class="submit" onclick="submitChecklist()">Save checklist</button>
+    <div class="status" id="status-checklist"></div>
+  </div>
+
+  <!-- ENERGY DROP CARD -->
+  <div class="card" id="card-energy">
+    <h2>Log an energy drop</h2>
+    <p class="sub">Log this the moment it happens if you can.</p>
+
+    <label>Time of episode</label>
+    <input type="time" id="energy-time">
+
+    <label>What did you measure?</label>
+    <div class="choice-row" id="energy-measure">
+      <div class="choice" data-val="Blood Pressure">BP</div>
+      <div class="choice" data-val="Glucose">Glucose</div>
+      <div class="choice" data-val="Neither yet">Neither yet</div>
+    </div>
+
+    <label>Reading (if taken)</label>
+    <input type="text" id="energy-reading" placeholder="e.g. 98/62 or 74 mg/dL">
+
+    <label>How did she feel?</label>
+    <div class="choice-row" id="energy-feeling">
+      <div class="choice" data-val="Lightheaded">Lightheaded</div>
+      <div class="choice" data-val="Shaky">Shaky</div>
+      <div class="choice" data-val="Foggy">Foggy</div>
+    </div>
+
+    <label>Notes (optional)</label>
+    <textarea id="energy-notes" placeholder="What was happening beforehand"></textarea>
+
+    <button class="submit" onclick="submitEnergy()">Save episode</button>
+    <div class="status" id="status-energy"></div>
+  </div>
+</div>
+
+<script>
+  // PASTE YOUR APPS SCRIPT WEB APP URL BELOW
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCKnOEcDT4PFsCMO-CE47mIlTlP9yaAjaTgBo2WplYNN5rDW0j_SMlsBqOp2FeX0QE/exec";
+
+  // Tab switching
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('card-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+
+  // Choice-row single-select behavior
+  document.querySelectorAll('.choice-row').forEach(row => {
+    row.querySelectorAll('.choice').forEach(choice => {
+      choice.addEventListener('click', () => {
+        row.querySelectorAll('.choice').forEach(c => c.classList.remove('sel', 'caution'));
+        choice.classList.add('sel');
+        if (choice.dataset.val === 'No' || choice.dataset.val === 'Skipped' || choice.dataset.val === 'Late') {
+          choice.classList.add('caution');
+        }
+      });
+    });
+  });
+
+  function getSelected(rowId) {
+    const el = document.querySelector('#' + rowId + ' .choice.sel');
+    return el ? el.dataset.val : '';
+  }
+
+  async function post(payload, statusId) {
+    const statusEl = document.getElementById(statusId);
+    statusEl.textContent = 'Saving…';
+    statusEl.className = 'status';
+    try {
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      statusEl.textContent = 'Saved ✓';
+      statusEl.className = 'status ok';
+    } catch (e) {
+      statusEl.textContent = 'Could not save — check connection';
+      statusEl.className = 'status err';
+    }
+  }
+
+  function submitMeal() {
+    post({
+      type: 'meal',
+      meal: getSelected('meal-type'),
+      timeEaten: document.getElementById('meal-time').value,
+      whatAte: document.getElementById('meal-what').value,
+      onTime: getSelected('meal-ontime')
+    }, 'status-meal');
+  }
+
+  function submitChecklist() {
+    post({
+      type: 'checklist',
+      vitaminD: getSelected('chk-vitd'),
+      prenatal: getSelected('chk-prenatal'),
+      snack: getSelected('chk-snack'),
+      water: getSelected('chk-water'),
+      notes: document.getElementById('chk-notes').value
+    }, 'status-checklist');
+  }
+
+  function submitEnergy() {
+    post({
+      type: 'energy',
+      timeEpisode: document.getElementById('energy-time').value,
+      measureType: getSelected('energy-measure'),
+      reading: document.getElementById('energy-reading').value,
+      feeling: getSelected('energy-feeling'),
+      notes: document.getElementById('energy-notes').value
+    }, 'status-energy');
+  }
+</script>
+
+</body>
+</html>
